@@ -1,0 +1,58 @@
+# Screen Awake
+
+A lightweight, standalone Windows keep-awake utility with a **40% transparent overlay**, **corner ice-frost effect**, and a **retro 7-segment LCD HUD** so your PC stays awake during multi-hour downloads, renders, or builds while keeping your progress visible.
+
+---
+
+## Features
+
+- **Native Sleep Prevention:** Uses Windows' `SetThreadExecutionState` API (`ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED`)—no fake keystrokes or mouse jiggling. Automatically restores normal sleep behavior on exit.
+- **40% Transparent Multi-Monitor Overlay:** Spans all connected monitors (`VirtualScreen`) so you can watch download bars, terminals, or renders underneath.
+- **Procedural Corner Frost:** Renders icy mist, pixel-level snow/ice stipple grain, and crisscrossing crystalline needles along the screen corners.
+- **Retro 7-Segment LCD HUD:** Custom vector 7-segment digital watch display in bright neon green (`#39FF14`) showing:
+  - Elapsed time (`HH:MM:SS`) and remaining countdown (`REM HH:MM:SS`)
+  - Power status (`AC` / `BAT %`) and live `CPU %`
+  - Hooded green eye status logo
+- **Shield Mode vs. Click-Through:**
+  - **Shield Mode (ON by default):** Blocks accidental clicks and keystrokes from interrupting long-running tasks.
+  - **Click-Through (OFF):** Sets `WS_EX_TRANSPARENT` so mouse input passes through to windows underneath.
+- **Smart Safeguards:**
+  - **Duration Presets:** `Indefinite`, `2h`, `4h`, or `8h` timer.
+  - **Allow Display Sleep (OLED):** Keeps CPU and network awake while letting the monitor dim/sleep.
+  - **Battery Fail-Safe (15%):** Automatically releases the sleep lock if unplugged and battery drops to 15% or below.
+- **Quick Unlock & Tray Control:** Hold `Esc` for 1 second, click the unlock pill, or press **`Ctrl + Alt + U`** anytime to hide/show the overlay while keeping the PC awake in the system tray.
+
+---
+
+## Installation
+
+Download **`ScreenAwakeSetup.exe`** from the [Releases](../../releases) page and run it:
+- Installs per-user to `%LocalAppData%\ScreenAwake` (no administrator privileges required).
+- Optional **Desktop shortcut**, **Start Menu shortcut**, and **Launch on Windows startup**.
+- Registers in **Windows Settings → Apps** for clean uninstallation (`Uninstall.exe` / `/uninstall`).
+- Supports `/silent` and `/uninstall` command-line flags.
+
+---
+
+## Build from Source
+
+Requires only **Windows 10/11** (uses the built-in .NET Framework 4.0 `csc.exe` compiler—no Visual Studio or external SDKs needed):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+This compiles both `ScreenAwake.exe` and `ScreenAwakeSetup.exe` (with `ScreenAwake.exe` and `ScreenAwake.ico` embedded).
+
+---
+
+## Project Structure
+
+- `Program.cs` — Single-instance entry point (`Mutex`) and WPF application startup
+- `MainOverlayWindow.cs` — Full-screen overlay, HUD, controls, tray icon, and hotkey handling
+- `SevenSegmentDisplay.cs` — Custom WPF 7-segment digital LCD watch renderer
+- `FrostRenderer.cs` — Procedural corner frost mist, stipple grain, and crystalline needles
+- `NativeMethods.cs` — Win32 P/Invoke (`SetThreadExecutionState`, `RegisterHotKey`, `SetWindowLong`)
+- `Installer.cs` — Self-contained WPF installer & uninstaller (`ScreenAwakeSetup.exe`)
+- `ScreenAwake.ico` — Multi-resolution (`16`, `32`, `48`, `256`) hooded green eye icon
+- `build.ps1` — PowerShell build script
