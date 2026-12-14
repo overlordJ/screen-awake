@@ -20,7 +20,7 @@ namespace AwakeGlassSetup
         private const string AppName = "Screen Awake";
         private const string AppVersion = "1.0.0";
         private const string ResourceName = "ScreenAwake.ScreenAwake.exe";
-        private const string UninstallRegKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\ScreenAwake";
+        private const string UninstallRegKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\ScreenAwake";
         private const string RunRegKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
         private TextBox _pathBox;
@@ -227,8 +227,8 @@ namespace AwakeGlassSetup
         internal static string GetDefaultInstallDir()
         {
             return Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "ScreenAwake");
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                "Screen Awake");
         }
 
         internal static void PerformInstall(string installDir, bool desktopShortcut, bool startMenuShortcut, bool runAtStartup)
@@ -275,7 +275,7 @@ namespace AwakeGlassSetup
             if (startMenuShortcut)
             {
                 string startLnk = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms),
                     "Screen Awake.lnk");
                 CreateShortcut(startLnk, exePath, installDir, "Keep PC awake with frosted glass overlay");
             }
@@ -292,8 +292,9 @@ namespace AwakeGlassSetup
                 }
             }
 
-            // Register in Windows Apps & Features (Uninstall)
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey(UninstallRegKey))
+            // Register in Windows Apps & Features (HKLM for system-wide Program Files install)
+            long sizeKb = Math.Max(1, new FileInfo(exePath).Length / 1024);
+            using (RegistryKey key = Registry.LocalMachine.CreateSubKey(UninstallRegKey))
             {
                 if (key != null)
                 {
@@ -303,6 +304,7 @@ namespace AwakeGlassSetup
                     key.SetValue("InstallLocation", installDir);
                     key.SetValue("DisplayIcon", exePath);
                     key.SetValue("UninstallString", "\"" + uninstallExePath + "\" /uninstall");
+                    key.SetValue("EstimatedSize", (int)sizeKb, RegistryValueKind.DWord);
                     key.SetValue("NoModify", 1, RegistryValueKind.DWord);
                     key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
                 }
@@ -317,7 +319,7 @@ namespace AwakeGlassSetup
             }
 
             string installDir = GetDefaultInstallDir();
-            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(UninstallRegKey))
+            using (RegistryKey key = Registry.LocalMachine.OpenSubKey(UninstallRegKey))
             {
                 if (key != null)
                 {
@@ -331,14 +333,14 @@ namespace AwakeGlassSetup
 
             // Remove shortcuts
             TryDeleteFile(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Screen Awake.lnk"));
-            TryDeleteFile(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Screen Awake.lnk"));
+            TryDeleteFile(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "Screen Awake.lnk"));
 
             // Remove startup & uninstall registry keys
             using (RegistryKey runKey = Registry.CurrentUser.OpenSubKey(RunRegKey, true))
             {
                 if (runKey != null) runKey.DeleteValue("ScreenAwake", false);
             }
-            Registry.CurrentUser.DeleteSubKeyTree(UninstallRegKey, false);
+            Registry.LocalMachine.DeleteSubKeyTree(UninstallRegKey, false);
 
             // Remove installed exe
             TryDeleteFile(Path.Combine(installDir, "ScreenAwake.exe"));

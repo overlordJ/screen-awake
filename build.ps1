@@ -26,6 +26,7 @@ if ($LASTEXITCODE -eq 0) {
 
 & $csc /nologo /target:winexe /optimize+ `
     /win32icon:"$dir\ScreenAwake.ico" `
+    /win32manifest:"$dir\app.manifest" `
     /out:"$dir\ScreenAwakeSetup.exe" `
     /r:"$wpf\PresentationFramework.dll" `
     /r:"$wpf\PresentationCore.dll" `

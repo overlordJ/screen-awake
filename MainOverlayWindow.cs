@@ -449,6 +449,9 @@ namespace AwakeGlass
                 _batteryFailSafe = val;
             }));
 
+            // Transparency slider (10% to 90%, default 40% transparent)
+            stack.Children.Add(CreateTransparencySliderRow());
+
             // Bottom action buttons
             var btnRow = new UniformGrid
             {
@@ -554,6 +557,63 @@ namespace AwakeGlass
             row.Children.Add(text);
             row.Children.Add(track);
             return row;
+        }
+
+        private UIElement CreateTransparencySliderRow()
+        {
+            var container = new StackPanel
+            {
+                Margin = new Thickness(0, 6, 0, 4)
+            };
+
+            var topRow = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+            topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            var label = new TextBlock
+            {
+                Text = "Transparency",
+                Foreground = MutedTextBrush,
+                FontSize = 12,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            Grid.SetColumn(label, 0);
+
+            var pctLabel = new TextBlock
+            {
+                Text = "40%",
+                Foreground = NeonGreenBrush,
+                FontFamily = new System.Windows.Media.FontFamily("Consolas"),
+                FontSize = 12,
+                FontWeight = FontWeights.Bold,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            Grid.SetColumn(pctLabel, 1);
+
+            topRow.Children.Add(label);
+            topRow.Children.Add(pctLabel);
+
+            var slider = new Slider
+            {
+                Minimum = 10,
+                Maximum = 90,
+                Value = 40,
+                TickFrequency = 1,
+                IsSnapToTickEnabled = true,
+                Foreground = NeonGreenBrush,
+                Cursor = Cursors.Hand
+            };
+            slider.ValueChanged += (s, e) =>
+            {
+                int transparencyPct = (int)Math.Round(e.NewValue);
+                pctLabel.Text = transparencyPct + "%";
+                byte alpha = (byte)Math.Round((100.0 - transparencyPct) / 100.0 * 255.0);
+                Background = new SolidColorBrush(Color.FromArgb(alpha, 0x06, 0x0C, 0x08));
+            };
+
+            container.Children.Add(topRow);
+            container.Children.Add(slider);
+            return container;
         }
 
         private void UpdateDurationButtons()

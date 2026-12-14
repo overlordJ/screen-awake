@@ -8,7 +8,8 @@ A lightweight, standalone Windows keep-awake utility with a **40% transparent ov
 
 - **Native Sleep Prevention:** Uses Windows' `SetThreadExecutionState` API (`ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED`)—no fake keystrokes or mouse jiggling. Automatically restores normal sleep behavior on exit.
 - **40% Transparent Multi-Monitor Overlay:** Spans all connected monitors (`VirtualScreen`) so you can watch download bars, terminals, or renders underneath.
-- **Procedural Corner Frost:** Renders icy mist, pixel-level snow/ice stipple grain, and crisscrossing crystalline needles along the screen corners.
+- **Adjustable Transparency Slider:** Live transparency slider (`10%`–`90%`, default `40%`) in the bottom-right controls card.
+- **Procedural Corner & Edge Frost:** Renders icy mist, pixel-level snow/ice stipple grain, and crisscrossing crystalline needles concentrated in the screen corners and extending lightly along all four edges.
 - **Retro 7-Segment LCD HUD:** Custom vector 7-segment digital watch display in bright neon green (`#39FF14`) showing:
   - Elapsed time (`HH:MM:SS`) and remaining countdown (`REM HH:MM:SS`)
   - Power status (`AC` / `BAT %`) and live `CPU %`
@@ -27,9 +28,9 @@ A lightweight, standalone Windows keep-awake utility with a **40% transparent ov
 ## Installation
 
 Download **`ScreenAwakeSetup.exe`** from the [Releases](../../releases) page and run it:
-- Installs per-user to `%LocalAppData%\ScreenAwake` (no administrator privileges required).
-- Optional **Desktop shortcut**, **Start Menu shortcut**, and **Launch on Windows startup**.
-- Registers in **Windows Settings → Apps** for clean uninstallation (`Uninstall.exe` / `/uninstall`).
+- Installs to `C:\Program Files\Screen Awake` (prompts for administrator permission via UAC).
+- Optional **Desktop shortcut**, **All-Users Start Menu shortcut**, and **Launch on Windows startup**.
+- Registers in **Windows Settings → Apps → Installed apps** (`HKLM`) for clean uninstallation (`Uninstall.exe` / `/uninstall`).
 - Supports `/silent` and `/uninstall` command-line flags.
 
 ---

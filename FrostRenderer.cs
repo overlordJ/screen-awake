@@ -28,6 +28,7 @@ namespace AwakeGlass
 
             var host = new Grid { IsHitTestVisible = false };
             host.Children.Add(CreateCornerMistGrid(Math.Min(w, h) * 0.28));
+            host.Children.Add(CreateSubtleEdgeMist());
             host.Children.Add(new Image
             {
                 Source = stipple,
@@ -41,6 +42,40 @@ namespace AwakeGlass
                 Opacity = 0.72
             });
             return host;
+        }
+
+        private static UIElement CreateSubtleEdgeMist()
+        {
+            var grid = new Grid { IsHitTestVisible = false };
+            Color edgePeak = Color.FromArgb(0x12, 0xDF, 0xEC, 0xF8);
+            Color edgeZero = Color.FromArgb(0x00, 0xDF, 0xEC, 0xF8);
+
+            grid.Children.Add(new Border
+            {
+                Height = 22,
+                VerticalAlignment = VerticalAlignment.Top,
+                Background = new LinearGradientBrush(edgePeak, edgeZero, new Point(0.5, 0), new Point(0.5, 1))
+            });
+            grid.Children.Add(new Border
+            {
+                Height = 22,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Background = new LinearGradientBrush(edgePeak, edgeZero, new Point(0.5, 1), new Point(0.5, 0))
+            });
+            grid.Children.Add(new Border
+            {
+                Width = 22,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Background = new LinearGradientBrush(edgePeak, edgeZero, new Point(0, 0.5), new Point(1, 0.5))
+            });
+            grid.Children.Add(new Border
+            {
+                Width = 22,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Background = new LinearGradientBrush(edgePeak, edgeZero, new Point(1, 0.5), new Point(0, 0.5))
+            });
+
+            return grid;
         }
 
         internal static UIElement CreateCardFrostRim(double width, double height, int seed)
@@ -161,6 +196,51 @@ namespace AwakeGlass
                 }
             }
 
+            // Subtle edge stipple band extending gently along all 4 edges
+            int horizEdgeCount = Math.Max(400, w * 2);
+            double edgeDepthH = Math.Max(10.0, h * 0.045);
+            for (int i = 0; i < horizEdgeCount; i++)
+            {
+                int px = rng.Next(w);
+                bool top = (i % 2 == 0);
+                double d = Math.Pow(rng.NextDouble(), 2.8) * edgeDepthH;
+                int py = top ? (int)d : (h - 1 - (int)d);
+                if (py < 0 || py >= h) continue;
+
+                double falloff = 1.0 - d / edgeDepthH;
+                byte alpha = (byte)(falloff * (14 + rng.Next(52)));
+                int idx = (py * w + px) * 4;
+                if (alpha > pixels[idx + 3])
+                {
+                    pixels[idx] = alpha;
+                    pixels[idx + 1] = (byte)(alpha * 246 / 255);
+                    pixels[idx + 2] = (byte)(alpha * 234 / 255);
+                    pixels[idx + 3] = alpha;
+                }
+            }
+
+            int vertEdgeCount = Math.Max(300, h * 2);
+            double edgeDepthW = Math.Max(10.0, w * 0.03);
+            for (int i = 0; i < vertEdgeCount; i++)
+            {
+                int py = rng.Next(h);
+                bool left = (i % 2 == 0);
+                double d = Math.Pow(rng.NextDouble(), 2.8) * edgeDepthW;
+                int px = left ? (int)d : (w - 1 - (int)d);
+                if (px < 0 || px >= w) continue;
+
+                double falloff = 1.0 - d / edgeDepthW;
+                byte alpha = (byte)(falloff * (14 + rng.Next(52)));
+                int idx = (py * w + px) * 4;
+                if (alpha > pixels[idx + 3])
+                {
+                    pixels[idx] = alpha;
+                    pixels[idx + 1] = (byte)(alpha * 246 / 255);
+                    pixels[idx + 2] = (byte)(alpha * 234 / 255);
+                    pixels[idx + 3] = alpha;
+                }
+            }
+
             wb.WritePixels(new Int32Rect(0, 0, w, h), pixels, w * 4, 0);
             wb.Freeze();
             return wb;
@@ -175,6 +255,43 @@ namespace AwakeGlass
             DrawCornerNeedles(group, rng, w, 0, -1, 1, maxReach, needlesPerCorner);
             DrawCornerNeedles(group, rng, w, h, -1, -1, maxReach, needlesPerCorner);
             DrawCornerNeedles(group, rng, 0, h, 1, -1, maxReach, needlesPerCorner);
+
+            // Subtle short frost needles along the straight edges
+            int edgeNeedlesH = Math.Max(12, (int)(w / 90));
+            for (int i = 0; i < edgeNeedlesH; i++)
+            {
+                double x = rng.NextDouble() * w;
+                bool top = (i % 2 == 0);
+                double y = top ? 0 : h;
+                double sy = top ? 1 : -1;
+                double ang = (rng.NextDouble() - 0.5) * 1.1;
+                double len = 10 + rng.NextDouble() * 24;
+                byte alpha = (byte)(18 + rng.Next(36));
+                var brush = new SolidColorBrush(Color.FromArgb(alpha, 0xEA, 0xF4, 0xFF));
+                brush.Freeze();
+                var pen = new Pen(brush, 0.5);
+                pen.Freeze();
+                group.Children.Add(new GeometryDrawing(null, pen,
+                    new LineGeometry(new Point(x, y), new Point(x + Math.Sin(ang) * len, y + sy * Math.Cos(ang) * len))));
+            }
+
+            int edgeNeedlesV = Math.Max(8, (int)(h / 90));
+            for (int i = 0; i < edgeNeedlesV; i++)
+            {
+                double y = rng.NextDouble() * h;
+                bool left = (i % 2 == 0);
+                double x = left ? 0 : w;
+                double sx = left ? 1 : -1;
+                double ang = (rng.NextDouble() - 0.5) * 1.1;
+                double len = 10 + rng.NextDouble() * 24;
+                byte alpha = (byte)(18 + rng.Next(36));
+                var brush = new SolidColorBrush(Color.FromArgb(alpha, 0xEA, 0xF4, 0xFF));
+                brush.Freeze();
+                var pen = new Pen(brush, 0.5);
+                pen.Freeze();
+                group.Children.Add(new GeometryDrawing(null, pen,
+                    new LineGeometry(new Point(x, y), new Point(x + sx * Math.Cos(ang) * len, y + Math.Sin(ang) * len))));
+            }
 
             group.Freeze();
             return new DrawingImage(group);
