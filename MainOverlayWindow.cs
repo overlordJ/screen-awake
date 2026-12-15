@@ -77,9 +77,14 @@ namespace AwakeGlass
             PillInactiveBg.Freeze();
         }
 
-        public MainOverlayWindow()
+        public MainOverlayWindow(bool startInBackground = false)
         {
             _startTime = DateTime.Now;
+            if (startInBackground)
+            {
+                Opacity = 0;
+                ShowActivated = false;
+            }
 
             Title = "Screen Awake";
             WindowStyle = WindowStyle.None;
@@ -461,7 +466,8 @@ namespace AwakeGlass
 
             var unlockBtn = new Button
             {
-                Content = "Hide (Ctrl+Alt+U)",
+                Content = "Run in Background",
+                ToolTip = "Hide overlay to system tray while keeping PC awake (Ctrl+Alt+U)",
                 Height = 30,
                 Margin = new Thickness(0, 0, 4, 0),
                 Background = PillInactiveBg,
@@ -926,12 +932,37 @@ namespace AwakeGlass
             };
 
             var menu = new Forms.ContextMenuStrip();
-            menu.Items.Add("Show Glass Overlay", null, (s, e) => { Show(); Activate(); });
-            menu.Items.Add("Hide Overlay to Tray", null, (s, e) => Hide());
+            menu.Items.Add("Show Glass Overlay (Ctrl+Alt+U)", null, (s, e) => { Show(); Activate(); });
+            menu.Items.Add("Run in Background (Hide Overlay)", null, (s, e) => Hide());
+            menu.Items.Add(new Forms.ToolStripSeparator());
+            var pauseItem = new Forms.ToolStripMenuItem("Pause Keep-Awake");
+            pauseItem.Click += (s, e) =>
+            {
+                _isAwakeActive = !_isAwakeActive;
+                if (_isAwakeActive)
+                {
+                    ApplyExecutionState();
+                    pauseItem.Text = "Pause Keep-Awake";
+                }
+                else
+                {
+                    ReleaseExecutionState();
+                    _statusText.Text = "PAUSED  •  SLEEP ALLOWED";
+                    pauseItem.Text = "Resume Keep-Awake";
+                }
+                UpdateTelemetry();
+            };
+            menu.Items.Add(pauseItem);
             menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add("Exit Screen Awake", null, (s, e) => Close());
             _trayIcon.ContextMenuStrip = menu;
-            _trayIcon.DoubleClick += (s, e) => ToggleOverlayVisibility();
+            _trayIcon.MouseClick += (s, e) =>
+            {
+                if (e.Button == Forms.MouseButtons.Left)
+                {
+                    ToggleOverlayVisibility();
+                }
+            };
         }
 
         private void OnWindowClosing(object sender, System.ComponentModel.CancelEventArgs e)

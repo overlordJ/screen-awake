@@ -27,6 +27,7 @@ namespace AwakeGlassSetup
         private CheckBox _desktopShortcutCheck;
         private CheckBox _startMenuCheck;
         private CheckBox _startupCheck;
+        private CheckBox _startupBackgroundCheck;
         private CheckBox _launchAfterCheck;
         private Button _installBtn;
         private TextBlock _statusLabel;
@@ -44,7 +45,7 @@ namespace AwakeGlassSetup
         {
             Title = "Screen Awake Setup";
             Width = 480;
-            Height = 390;
+            Height = 420;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             ResizeMode = ResizeMode.NoResize;
             Background = BgBrush;
@@ -112,13 +113,16 @@ namespace AwakeGlassSetup
 
             // Options
             _desktopShortcutCheck = CreateCheck("Create Desktop shortcut", true);
-            _startMenuCheck = CreateCheck("Create Start Menu shortcut", true);
+            _startMenuCheck = CreateCheck("Create Start Menu shortcuts (Normal + Background)", true);
             _startupCheck = CreateCheck("Launch automatically when Windows starts", false);
+            _startupBackgroundCheck = CreateCheck("Start in background (system tray only) at startup", true);
+            _startupBackgroundCheck.Margin = new Thickness(20, 2, 0, 4);
             _launchAfterCheck = CreateCheck("Launch Screen Awake after installation", true);
 
             root.Children.Add(_desktopShortcutCheck);
             root.Children.Add(_startMenuCheck);
             root.Children.Add(_startupCheck);
+            root.Children.Add(_startupBackgroundCheck);
             root.Children.Add(_launchAfterCheck);
 
             _statusLabel = new TextBlock
@@ -201,7 +205,8 @@ namespace AwakeGlassSetup
                     installDir,
                     _desktopShortcutCheck.IsChecked == true,
                     _startMenuCheck.IsChecked == true,
-                    _startupCheck.IsChecked == true);
+                    _startupCheck.IsChecked == true,
+                    _startupBackgroundCheck.IsChecked == true);
 
                 _statusLabel.Text = "Installation complete!";
                 if (_launchAfterCheck.IsChecked == true)
@@ -231,7 +236,7 @@ namespace AwakeGlassSetup
                 "Screen Awake");
         }
 
-        internal static void PerformInstall(string installDir, bool desktopShortcut, bool startMenuShortcut, bool runAtStartup)
+        internal static void PerformInstall(string installDir, bool desktopShortcut, bool startMenuShortcut, bool runAtStartup, bool startupInBackground = true)
         {
             // Stop any running instance so file overwrite succeeds
             foreach (var proc in Process.GetProcessesByName("ScreenAwake"))
@@ -269,15 +274,14 @@ namespace AwakeGlassSetup
                 string desktopLnk = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
                     "Screen Awake.lnk");
-                CreateShortcut(desktopLnk, exePath, installDir, "Keep PC awake with frosted glass overlay");
+                CreateShortcut(desktopLnk, exePath, installDir, "Keep PC awake with frosted glass overlay", "");
             }
 
             if (startMenuShortcut)
             {
-                string startLnk = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms),
-                    "Screen Awake.lnk");
-                CreateShortcut(startLnk, exePath, installDir, "Keep PC awake with frosted glass overlay");
+                string programsDir = Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms);
+                CreateShortcut(Path.Combine(programsDir, "Screen Awake.lnk"), exePath, installDir, "Keep PC awake with frosted glass overlay", "");
+                CreateShortcut(Path.Combine(programsDir, "Screen Awake (Background).lnk"), exePath, installDir, "Run Screen Awake silently in system tray", "--background");
             }
 
             // Optional startup entry
@@ -286,9 +290,14 @@ namespace AwakeGlassSetup
                 if (runKey != null)
                 {
                     if (runAtStartup)
-                        runKey.SetValue("ScreenAwake", "\"" + exePath + "\"");
+                    {
+                        string cmd = "\"" + exePath + "\"" + (startupInBackground ? " --background" : "");
+                        runKey.SetValue("ScreenAwake", cmd);
+                    }
                     else
+                    {
                         runKey.DeleteValue("ScreenAwake", false);
+                    }
                 }
             }
 
@@ -334,6 +343,7 @@ namespace AwakeGlassSetup
             // Remove shortcuts
             TryDeleteFile(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Screen Awake.lnk"));
             TryDeleteFile(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "Screen Awake.lnk"));
+            TryDeleteFile(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "Screen Awake (Background).lnk"));
 
             // Remove startup & uninstall registry keys
             using (RegistryKey runKey = Registry.CurrentUser.OpenSubKey(RunRegKey, true))
@@ -369,7 +379,7 @@ namespace AwakeGlassSetup
             try { if (File.Exists(path)) File.Delete(path); } catch { }
         }
 
-        private static void CreateShortcut(string shortcutPath, string targetPath, string workingDir, string description)
+        private static void CreateShortcut(string shortcutPath, string targetPath, string workingDir, string description, string arguments)
         {
             Type shellType = Type.GetTypeFromProgID("WScript.Shell");
             if (shellType == null) return;
@@ -378,6 +388,10 @@ namespace AwakeGlassSetup
             object shortcut = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { shortcutPath });
             Type scType = shortcut.GetType();
             scType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, new object[] { targetPath });
+            if (!string.IsNullOrEmpty(arguments))
+            {
+                scType.InvokeMember("Arguments", BindingFlags.SetProperty, null, shortcut, new object[] { arguments });
+            }
             scType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, new object[] { workingDir });
             scType.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { description });
             scType.InvokeMember("IconLocation", BindingFlags.SetProperty, null, shortcut, new object[] { targetPath + ",0" });

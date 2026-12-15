@@ -21,7 +21,7 @@ A lightweight, standalone Windows keep-awake utility with a **40% transparent ov
   - **Duration Presets:** `Indefinite`, `2h`, `4h`, or `8h` timer.
   - **Allow Display Sleep (OLED):** Keeps CPU and network awake while letting the monitor dim/sleep.
   - **Battery Fail-Safe (15%):** Automatically releases the sleep lock if unplugged and battery drops to 15% or below.
-- **Quick Unlock & Tray Control:** Hold `Esc` for 1 second, click the unlock pill, or press **`Ctrl + Alt + U`** anytime to hide/show the overlay while keeping the PC awake in the system tray.
+- **Background / System Tray Mode:** Click **Run in Background**, hold `Esc`, press **`Ctrl + Alt + U`**, or launch with `--background` (or the **Screen Awake (Background)** Start Menu shortcut) to keep your PC awake silently from the system tray without covering your screen. Left-click the tray icon anytime to toggle the overlay, or right-click to **Pause/Resume Keep-Awake**.
 
 ---
 
