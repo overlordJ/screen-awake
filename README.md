@@ -29,9 +29,24 @@ A lightweight, standalone Windows keep-awake utility with a **40% transparent ov
 
 Download **`ScreenAwakeSetup.exe`** from the [Releases](../../releases) page and run it:
 - Installs to `C:\Program Files\Screen Awake` (prompts for administrator permission via UAC).
-- Optional **Desktop shortcut**, **All-Users Start Menu shortcut**, and **Launch on Windows startup**.
+- Optional **Desktop shortcut** and **Start Menu shortcuts** (**Screen Awake** and **Screen Awake (Background)**).
+- Optional **Launch automatically when Windows starts**, with a **Start in background (system tray only) at startup** sub-option.
 - Registers in **Windows Settings → Apps → Installed apps** (`HKLM`) for clean uninstallation (`Uninstall.exe` / `/uninstall`).
 - Supports `/silent` and `/uninstall` command-line flags.
+
+---
+
+## Usage & Controls
+
+| Action | How |
+| :--- | :--- |
+| **Start with Glass Overlay** | Run `ScreenAwake.exe` or use the **Screen Awake** shortcut |
+| **Start in Background (Tray Only)** | Run `ScreenAwake.exe --background` (also `/background`, `--tray`, `/tray`) or use **Screen Awake (Background)** |
+| **Toggle Overlay Anytime** | Press **`Ctrl + Alt + U`** or **left-click** the green eye tray icon |
+| **Send Overlay to Background** | Click **Run in Background** or hold **`Esc`** for 1 second |
+| **Pause / Resume Keep-Awake** | **Right-click** the system tray icon → **Pause Keep-Awake** |
+| **Adjust Glass Transparency** | Drag the **Transparency** slider (`10%`–`90%`) in the bottom-right panel |
+| **Exit & Restore Normal Sleep** | Click **Exit App** or right-click tray icon → **Exit Screen Awake** |
 
 ---
 
